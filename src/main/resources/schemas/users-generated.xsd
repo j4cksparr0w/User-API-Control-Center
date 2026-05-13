@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+    <xs:element name="users">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="user" minOccurs="0" maxOccurs="unbounded">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="id" type="xs:long"/>
+                            <xs:element name="firstName" type="requiredText"/>
+                            <xs:element name="lastName" type="requiredText"/>
+                            <xs:element name="email" type="emailText"/>
+                            <xs:element name="username" type="requiredText"/>
+                            <xs:element name="role" type="roleText"/>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:simpleType name="requiredText">
+        <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="emailText">
+        <xs:restriction base="xs:string">
+            <xs:pattern value="[^@\s]+@[^@\s]+\.[^@\s]+"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="roleText">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="READ_ONLY"/>
+            <xs:enumeration value="FULL_ACCESS"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+</xs:schema>

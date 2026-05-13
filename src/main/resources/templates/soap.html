@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>IIS SOAP Search</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="header">IIS USERS APPLICATION - SOAP SEARCH</div>
+
+<div class="container">
+    <div class="box">
+        <button onclick="window.location.href='/users-page'">USERS</button>
+        <button onclick="window.location.href='/soap-page'">SOAP SEARCH</button>
+        <button onclick="window.location.href='/weather-page'">WEATHER</button>
+        <button onclick="window.location.href='/xml-validation-page'">XML VALIDATION</button>
+        <button onclick="window.location.href='/import-page'">IMPORT</button>
+        <button onclick="window.location.href='/graphql-page'">GRAPHQL</button>
+        <button onclick="logout()">LOGOUT</button>
+    </div>
+
+    <div class="box">
+        <div class="title">SOAP Search by XPath</div>
+
+        <div>
+            <label>Search term:</label>
+            <input type="text" id="term">
+            <button onclick="searchSoap()">SEARCH</button>
+        </div>
+
+        <div class="message" id="message"></div>
+    </div>
+
+    <div class="box">
+        <div class="title">Results</div>
+
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>FIRST NAME</th>
+                <th>LAST NAME</th>
+                <th>EMAIL</th>
+                <th>USERNAME</th>
+                <th>ROLE</th>
+            </tr>
+            </thead>
+            <tbody id="resultsTable">
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    function searchSoap() {
+        const term = document.getElementById("term").value;
+
+        const soapBody =
+            '<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:usr="http://algebra.hr/iis/users">' +
+            '<soapenv:Header/>' +
+            '<soapenv:Body>' +
+            '<usr:SearchUsersRequest>' +
+            '<usr:term>' + term + '</usr:term>' +
+            '</usr:SearchUsersRequest>' +
+            '</soapenv:Body>' +
+            '</soapenv:Envelope>';
+
+        fetch("/ws", {
+            method: "POST",
+            headers: {
+                "Content-Type": "text/xml; charset=utf-8"
+            },
+            body: soapBody
+        })
+            .then(response => response.text())
+            .then(xml => {
+                renderSoapResults(xml);
+            })
+            .catch(() => {
+                showMessage("SOAP request error");
+            });
+    }
+
+    function renderSoapResults(xmlText) {
+        const parser = new DOMParser();
+        const xml = parser.parseFromString(xmlText, "text/xml");
+        const users = xml.getElementsByTagNameNS("http://algebra.hr/iis/users", "user");
+
+        const table = document.getElementById("resultsTable");
+        table.innerHTML = "";
+
+        for (let i = 0; i < users.length; i++) {
+            const user = users[i];
+
+            const row = document.createElement("tr");
+            row.innerHTML =
+                "<td>" + getText(user, "id") + "</td>" +
+                "<td>" + getText(user, "firstName") + "</td>" +
+                "<td>" + getText(user, "lastName") + "</td>" +
+                "<td>" + getText(user, "email") + "</td>" +
+                "<td>" + getText(user, "username") + "</td>" +
+                "<td>" + getText(user, "role") + "</td>";
+
+            table.appendChild(row);
+        }
+
+        showMessage("Found " + users.length + " result(s)");
+    }
+
+    function getText(parent, tagName) {
+        const nodes = parent.getElementsByTagNameNS("http://algebra.hr/iis/users", tagName);
+
+        if (nodes.length === 0) {
+            return "";
+        }
+
+        return nodes[0].textContent;
+    }
+
+    function logout() {
+        fetch("/api/auth/logout", {
+            method: "POST",
+            credentials: "same-origin"
+        })
+            .then(() => {
+                window.location.href = "/login";
+            });
+    }
+
+    function showMessage(message) {
+        document.getElementById("message").innerText = message;
+    }
+</script>
+</body>
+</html>

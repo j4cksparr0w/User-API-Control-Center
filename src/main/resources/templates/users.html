@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>IIS Users</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body onload="loadUsers()">
+<div class="header">IIS USERS APPLICATION - USERS</div>
+
+<div class="container">
+
+    <div class="box">
+        <button onclick="window.location.href='/users-page'">USERS</button>
+        <button onclick="window.location.href='/soap-page'">SOAP SEARCH</button>
+        <button onclick="window.location.href='/weather-page'">WEATHER</button>
+        <button onclick="window.location.href='/xml-validation-page'">XML VALIDATION</button>
+        <button onclick="window.location.href='/import-page'">IMPORT</button>
+        <button onclick="window.location.href='/graphql-page'">GRAPHQL</button>
+    </div>
+
+    <div class="box">
+        <button onclick="loadUsers()">GET ALL USERS</button>
+        <button onclick="clearForm()">CLEAR FORM</button>
+        <button onclick="logout()">LOGOUT</button>
+    </div>
+
+    <div class="box">
+        <div class="title">User Form</div>
+
+        <div>
+            <label>ID:</label>
+            <input type="text" id="id" readonly>
+        </div>
+
+        <div>
+            <label>First name:</label>
+            <input type="text" id="firstName">
+        </div>
+
+        <div>
+            <label>Last name:</label>
+            <input type="text" id="lastName">
+        </div>
+
+        <div>
+            <label>Email:</label>
+            <input type="text" id="email">
+        </div>
+
+        <div>
+            <label>Username:</label>
+            <input type="text" id="username">
+        </div>
+
+        <div>
+            <label>Role:</label>
+            <select id="role">
+                <option value="READ_ONLY">READ_ONLY</option>
+                <option value="FULL_ACCESS">FULL_ACCESS</option>
+            </select>
+        </div>
+
+        <div>
+            <button onclick="addUser()">ADD</button>
+            <button onclick="updateUser()">UPDATE</button>
+            <button onclick="deleteUser()">DELETE</button>
+        </div>
+
+        <div class="message" id="message"></div>
+    </div>
+
+    <div class="box">
+        <div class="title">Users Table</div>
+
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>FIRST NAME</th>
+                <th>LAST NAME</th>
+                <th>EMAIL</th>
+                <th>USERNAME</th>
+                <th>ROLE</th>
+                <th>ACTION</th>
+            </tr>
+            </thead>
+            <tbody id="usersTable">
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    function loadUsers() {
+        fetch("/api/users", {
+            method: "GET",
+            credentials: "same-origin"
+        })
+            .then(response => {
+                if (response.status === 401 || response.status === 403) {
+                    window.location.href = "/login";
+                    return null;
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data !== null) {
+                    renderUsers(data);
+                }
+            })
+            .catch(() => {
+                showMessage("Could not load users");
+            });
+    }
+
+    function renderUsers(users) {
+        const table = document.getElementById("usersTable");
+        table.innerHTML = "";
+
+        users.forEach(user => {
+            const row = document.createElement("tr");
+
+            row.innerHTML =
+                "<td>" + user.id + "</td>" +
+                "<td>" + user.firstName + "</td>" +
+                "<td>" + user.lastName + "</td>" +
+                "<td>" + user.email + "</td>" +
+                "<td>" + user.username + "</td>" +
+                "<td>" + user.role + "</td>" +
+                "<td><button onclick='selectUser(" + JSON.stringify(user) + ")'>SELECT</button></td>";
+
+            table.appendChild(row);
+        });
+    }
+
+    function selectUser(user) {
+        document.getElementById("id").value = user.id;
+        document.getElementById("firstName").value = user.firstName;
+        document.getElementById("lastName").value = user.lastName;
+        document.getElementById("email").value = user.email;
+        document.getElementById("username").value = user.username;
+        document.getElementById("role").value = user.role;
+        showMessage("User selected");
+    }
+
+    function addUser() {
+        fetch("/api/users", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            credentials: "same-origin",
+            body: JSON.stringify(getFormUser())
+        })
+            .then(response => handleSaveResponse(response, "User added"))
+            .catch(() => showMessage("Add error"));
+    }
+
+    function updateUser() {
+        const id = document.getElementById("id").value;
+
+        if (id === "") {
+            showMessage("Select user first");
+            return;
+        }
+
+        fetch("/api/users/" + id, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            credentials: "same-origin",
+            body: JSON.stringify(getFormUser())
+        })
+            .then(response => handleSaveResponse(response, "User updated"))
+            .catch(() => showMessage("Update error"));
+    }
+
+    function deleteUser() {
+        const id = document.getElementById("id").value;
+
+        if (id === "") {
+            showMessage("Select user first");
+            return;
+        }
+
+        fetch("/api/users/" + id, {
+            method: "DELETE",
+            credentials: "same-origin"
+        })
+            .then(response => {
+                if (response.status === 204) {
+                    showMessage("User deleted");
+                    clearForm();
+                    loadUsers();
+                } else if (response.status === 403) {
+                    showMessage("No permission for delete");
+                } else {
+                    showMessage("Delete failed");
+                }
+            })
+            .catch(() => showMessage("Delete error"));
+    }
+
+    function handleSaveResponse(response, successMessage) {
+        if (response.status === 200) {
+            showMessage(successMessage);
+            clearForm();
+            loadUsers();
+            return;
+        }
+
+        if (response.status === 403) {
+            showMessage("No permission");
+            return;
+        }
+
+        response.json()
+            .then(data => {
+                if (data.errors) {
+                    showMessage(data.errors.join(" | "));
+                } else if (data.message) {
+                    showMessage(data.message);
+                } else {
+                    showMessage("Request failed");
+                }
+            });
+    }
+
+    function getFormUser() {
+        return {
+            firstName: document.getElementById("firstName").value,
+            lastName: document.getElementById("lastName").value,
+            email: document.getElementById("email").value,
+            username: document.getElementById("username").value,
+            role: document.getElementById("role").value
+        };
+    }
+
+    function clearForm() {
+        document.getElementById("id").value = "";
+        document.getElementById("firstName").value = "";
+        document.getElementById("lastName").value = "";
+        document.getElementById("email").value = "";
+        document.getElementById("username").value = "";
+        document.getElementById("role").value = "READ_ONLY";
+    }
+
+    function logout() {
+        fetch("/api/auth/logout", {
+            method: "POST",
+            credentials: "same-origin"
+        })
+            .then(() => {
+                window.location.href = "/login";
+            });
+    }
+
+    function showMessage(message) {
+        document.getElementById("message").innerText = message;
+    }
+</script>
+</body>
+</html>

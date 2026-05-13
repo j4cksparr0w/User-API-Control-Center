@@ -1,0 +1,27 @@
+type Query {
+    users: [AppUser!]!
+    user(id: ID!): AppUser
+}
+
+type Mutation {
+    createUser(input: UserInput!): AppUser
+    updateUser(id: ID!, input: UserInput!): AppUser
+    deleteUser(id: ID!): Boolean
+}
+
+type AppUser {
+    id: ID!
+    firstName: String!
+    lastName: String!
+    email: String!
+    username: String!
+    role: String!
+}
+
+input UserInput {
+    firstName: String!
+    lastName: String!
+    email: String!
+    username: String!
+    role: String!
+}

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>IIS XML Validation</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="header">IIS USERS APPLICATION - XML VALIDATION</div>
+
+<div class="container">
+    <div class="box">
+        <button onclick="window.location.href='/users-page'">USERS</button>
+        <button onclick="window.location.href='/soap-page'">SOAP SEARCH</button>
+        <button onclick="window.location.href='/weather-page'">WEATHER</button>
+        <button onclick="window.location.href='/xml-validation-page'">XML VALIDATION</button>
+        <button onclick="window.location.href='/import-page'">IMPORT</button>
+        <button onclick="window.location.href='/graphql-page'">GRAPHQL</button>
+        <button onclick="logout()">LOGOUT</button>
+    </div>
+
+    <div class="box">
+        <div class="title">Generated XML File Validation</div>
+
+        <button onclick="validateXml()">VALIDATE USERS XML</button>
+
+        <div class="message" id="message"></div>
+    </div>
+
+    <div class="box">
+        <div class="title">Validation Details</div>
+
+        <table>
+            <tr>
+                <th>VALID</th>
+                <td id="validCell"></td>
+            </tr>
+            <tr>
+                <th>FILE PATH</th>
+                <td id="filePathCell"></td>
+            </tr>
+            <tr>
+                <th>MESSAGES</th>
+                <td id="messagesCell"></td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+<script>
+    function validateXml() {
+        fetch("/api/users/xml/validate", {
+            method: "GET",
+            credentials: "same-origin"
+        })
+            .then(response => {
+                if (response.status === 401 || response.status === 403) {
+                    window.location.href = "/login";
+                    return null;
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data !== null) {
+                    document.getElementById("validCell").innerText = data.valid;
+                    document.getElementById("filePathCell").innerText = data.filePath;
+                    document.getElementById("messagesCell").innerText = data.messages.join(" | ");
+                    showMessage("Validation completed");
+                }
+            })
+            .catch(() => {
+                showMessage("Validation request error");
+            });
+    }
+
+    function logout() {
+        fetch("/api/auth/logout", {
+            method: "POST",
+            credentials: "same-origin"
+        })
+            .then(() => {
+                window.location.href = "/login";
+            });
+    }
+
+    function showMessage(message) {
+        document.getElementById("message").innerText = message;
+    }
+</script>
+</body>
+</html>

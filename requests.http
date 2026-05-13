@@ -1,0 +1,311 @@
+GET http://localhost:8080/api/users
+
+###
+
+POST http://localhost:8080/api/users
+Content-Type: application/json
+
+{
+  "firstName": "Marija",
+  "lastName": "Dujmenovic",
+  "email": "marija@example.com",
+  "username": "marija",
+  "role": "FULL_ACCESS"
+}
+
+###
+
+GET http://localhost:8080/api/users/1
+
+###
+
+PUT http://localhost:8080/api/users/1
+Content-Type: application/json
+
+{
+  "firstName": "Marija",
+  "lastName": "Dujmenovic",
+  "email": "marija.updated@example.com",
+  "username": "marija",
+  "role": "READ_ONLY"
+}
+
+###
+
+DELETE http://localhost:8080/api/users/1
+
+
+###
+
+POST http://localhost:8080/api/users
+Content-Type: application/json
+
+{
+  "firstName": "",
+  "lastName": "",
+  "email": "wrong-email",
+  "username": "",
+  "role": ""
+}
+
+###
+
+POST http://localhost:8080/api/users/import/json
+Content-Type: application/json
+
+{
+  "firstName": "Ana",
+  "lastName": "Anic",
+  "email": "ana@example.com",
+  "username": "ana",
+  "role": "READ_ONLY"
+}
+
+###
+
+POST http://localhost:8080/api/users/import/json
+Content-Type: application/json
+
+{
+  "firstName": "",
+  "lastName": "Bad",
+  "email": "wrong-email",
+  "username": "bad",
+  "role": "ADMIN"
+}
+
+###
+
+POST http://localhost:8080/api/users/import/xml
+Content-Type: application/xml
+
+<user>
+    <firstName>Ivana</firstName>
+    <lastName>Ivic</lastName>
+    <email>ivana@example.com</email>
+    <username>ivana</username>
+    <role>FULL_ACCESS</role>
+</user>
+
+###
+
+POST http://localhost:8080/api/users/import/xml
+Content-Type: application/xml
+
+<user>
+    <firstName></firstName>
+    <lastName>Ivic</lastName>
+    <email>wrong-email</email>
+    <username>ivana</username>
+    <role>ADMIN</role>
+</user>
+
+
+
+###
+
+POST http://localhost:8080/api/users
+Content-Type: application/json
+
+{
+  "firstName": "Petra",
+  "lastName": "Petrovic",
+  "email": "petra@example.com",
+  "username": "petra",
+  "role": "READ_ONLY"
+}
+
+###
+
+POST http://localhost:8080/api/users
+Content-Type: application/json
+
+{
+  "firstName": "Luka",
+  "lastName": "Lukic",
+  "email": "luka@example.com",
+  "username": "luka",
+  "role": "FULL_ACCESS"
+}
+
+###
+
+GET http://localhost:8080/api/users/xml/generate
+
+###
+
+GET http://localhost:8080/api/users/xml/search/petra
+
+###
+
+GET http://localhost:8080/api/users/xml/search/full
+
+
+###
+
+GET http://localhost:8080/ws/users.wsdl
+
+###
+
+POST http://localhost:8080/ws
+Content-Type: text/xml; charset=utf-8
+
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"
+                  xmlns:usr="http://algebra.hr/iis/users">
+    <soapenv:Header/>
+    <soapenv:Body>
+        <usr:SearchUsersRequest>
+            <usr:term>luka</usr:term>
+        </usr:SearchUsersRequest>
+    </soapenv:Body>
+</soapenv:Envelope>
+
+
+
+###
+
+GET http://localhost:8080/api/users/xml/validate
+
+
+
+###
+
+GET http://localhost:8080/api/weather/grpc/zagreb
+
+###
+
+GET http://localhost:8080/api/weather/grpc/split
+
+###
+
+GET http://localhost:8080/api/weather/grpc/os
+
+
+
+###
+
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "reader",
+  "password": "reader123"
+}
+
+###
+
+GET http://localhost:8080/api/users
+
+###
+
+POST http://localhost:8080/api/users
+Content-Type: application/json
+
+{
+  "firstName": "Security",
+  "lastName": "Test",
+  "email": "security@example.com",
+  "username": "security",
+  "role": "READ_ONLY"
+}
+
+###
+
+POST http://localhost:8080/api/auth/logout
+
+###
+
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin123"
+}
+
+###
+
+POST http://localhost:8080/api/users
+Content-Type: application/json
+
+{
+  "firstName": "Admin",
+  "lastName": "User",
+  "email": "admin.user@example.com",
+  "username": "adminuser",
+  "role": "FULL_ACCESS"
+}
+
+###
+
+POST http://localhost:8080/api/auth/refresh
+
+###
+
+POST http://localhost:8080/api/auth/logout
+
+
+###
+
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "reader",
+  "password": "reader123"
+}
+
+###
+
+POST http://localhost:8080/graphql
+Content-Type: application/json
+
+{
+  "query": "query { users { id firstName lastName email username role } }"
+}
+
+###
+
+POST http://localhost:8080/graphql
+Content-Type: application/json
+
+{
+  "query": "mutation { createUser(input: { firstName: \"Graph\", lastName: \"Reader\", email: \"reader.graph@example.com\", username: \"readergraph\", role: \"READ_ONLY\" }) { id firstName email } }"
+}
+
+###
+
+POST http://localhost:8080/api/auth/logout
+
+###
+
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin123"
+}
+
+###
+
+POST http://localhost:8080/graphql
+Content-Type: application/json
+
+{
+  "query": "mutation { createUser(input: { firstName: \"Graph\", lastName: \"Admin\", email: \"admin.graph@example.com\", username: \"admingraph\", role: \"FULL_ACCESS\" }) { id firstName lastName email username role } }"
+}
+
+###
+
+POST http://localhost:8080/graphql
+Content-Type: application/json
+
+{
+  "query": "query { users { id firstName lastName email username role } }"
+}
+
+
+###
+
+GET http://localhost:8080/api/config/mode

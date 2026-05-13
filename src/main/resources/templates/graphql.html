@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>IIS GraphQL</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="header">IIS USERS APPLICATION - GRAPHQL</div>
+
+<div class="container">
+    <div class="box">
+        <button onclick="window.location.href='/users-page'">USERS</button>
+        <button onclick="window.location.href='/soap-page'">SOAP SEARCH</button>
+        <button onclick="window.location.href='/weather-page'">WEATHER</button>
+        <button onclick="window.location.href='/xml-validation-page'">XML VALIDATION</button>
+        <button onclick="window.location.href='/import-page'">IMPORT</button>
+        <button onclick="window.location.href='/graphql-page'">GRAPHQL</button>
+        <button onclick="logout()">LOGOUT</button>
+    </div>
+
+    <div class="box">
+        <div class="title">GraphQL Query</div>
+
+        <textarea id="queryInput">query {
+  users {
+    id
+    firstName
+    lastName
+    email
+    username
+    role
+  }
+}</textarea>
+
+        <br>
+        <button onclick="runGraphql()">RUN GRAPHQL</button>
+        <button onclick="setUsersQuery()">USERS QUERY</button>
+        <button onclick="setCreateMutation()">CREATE USER MUTATION</button>
+    </div>
+
+    <div class="box">
+        <div class="title">Result</div>
+        <div class="result-box" id="resultBox"></div>
+    </div>
+</div>
+
+<script>
+    function runGraphql() {
+        const query = document.getElementById("queryInput").value;
+
+        fetch("/graphql", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            credentials: "same-origin",
+            body: JSON.stringify({
+                query: query
+            })
+        })
+            .then(response => {
+                if (response.status === 401 || response.status === 403) {
+                    showResult("Login is required or access is denied");
+                    return null;
+                }
+
+                return response.text();
+            })
+            .then(text => {
+                if (text !== null) {
+                    try {
+                        const json = JSON.parse(text);
+                        showResult(JSON.stringify(json, null, 2));
+                    } catch {
+                        showResult(text);
+                    }
+                }
+            })
+            .catch(() => {
+                showResult("GraphQL request error");
+            });
+    }
+
+    function setUsersQuery() {
+        document.getElementById("queryInput").value =
+            "query {\n" +
+            "  users {\n" +
+            "    id\n" +
+            "    firstName\n" +
+            "    lastName\n" +
+            "    email\n" +
+            "    username\n" +
+            "    role\n" +
+            "  }\n" +
+            "}";
+    }
+
+    function setCreateMutation() {
+        document.getElementById("queryInput").value =
+            "mutation {\n" +
+            "  createUser(input: {\n" +
+            "    firstName: \"Graphql\"\n" +
+            "    lastName: \"Frontend\"\n" +
+            "    email: \"graphql.frontend@example.com\"\n" +
+            "    username: \"graphqlfrontend\"\n" +
+            "    role: \"READ_ONLY\"\n" +
+            "  }) {\n" +
+            "    id\n" +
+            "    firstName\n" +
+            "    lastName\n" +
+            "    email\n" +
+            "    username\n" +
+            "    role\n" +
+            "  }\n" +
+            "}";
+    }
+
+    function logout() {
+        fetch("/api/auth/logout", {
+            method: "POST",
+            credentials: "same-origin"
+        })
+            .then(() => {
+                window.location.href = "/login";
+            });
+    }
+
+    function showResult(message) {
+        document.getElementById("resultBox").innerText = message;
+    }
+</script>
+</body>
+</html>

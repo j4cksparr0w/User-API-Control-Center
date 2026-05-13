@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>IIS Weather</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="header">IIS USERS APPLICATION - DHMZ gRPC WEATHER</div>
+
+<div class="container">
+    <div class="box">
+        <button onclick="window.location.href='/users-page'">USERS</button>
+        <button onclick="window.location.href='/soap-page'">SOAP SEARCH</button>
+        <button onclick="window.location.href='/weather-page'">WEATHER</button>
+        <button onclick="window.location.href='/xml-validation-page'">XML VALIDATION</button>
+        <button onclick="window.location.href='/import-page'">IMPORT</button>
+        <button onclick="window.location.href='/graphql-page'">GRAPHQL</button>
+        <button onclick="logout()">LOGOUT</button>
+    </div>
+
+    <div class="box">
+        <div class="title">DHMZ Temperature Search</div>
+
+        <div>
+            <label>City:</label>
+            <input type="text" id="city" value="zagreb">
+            <button onclick="searchWeather()">SEARCH</button>
+        </div>
+
+        <div class="message" id="message"></div>
+    </div>
+
+    <div class="box">
+        <div class="title">Results</div>
+
+        <table>
+            <thead>
+            <tr>
+                <th>CITY</th>
+                <th>TEMPERATURE</th>
+            </tr>
+            </thead>
+            <tbody id="weatherTable">
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    function searchWeather() {
+        const city = document.getElementById("city").value;
+
+        fetch("/api/weather/grpc/" + city, {
+            method: "GET"
+        })
+            .then(response => response.json())
+            .then(data => {
+                renderWeather(data);
+            })
+            .catch(() => {
+                showMessage("Weather request error");
+            });
+    }
+
+    function renderWeather(data) {
+        const table = document.getElementById("weatherTable");
+        table.innerHTML = "";
+
+        data.items.forEach(item => {
+            const row = document.createElement("tr");
+            row.innerHTML =
+                "<td>" + item.city + "</td>" +
+                "<td>" + item.temperature + "</td>";
+
+            table.appendChild(row);
+        });
+
+        showMessage(data.message);
+    }
+
+    function logout() {
+        fetch("/api/auth/logout", {
+            method: "POST",
+            credentials: "same-origin"
+        })
+            .then(() => {
+                window.location.href = "/login";
+            });
+    }
+
+    function showMessage(message) {
+        document.getElementById("message").innerText = message;
+    }
+</script>
+</body>
+</html>
